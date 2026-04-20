@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyNavs v3 - Smart Airport Navigation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #06b6d4;
+            --secondary: #3b82f6;
+            --accent: #a855f7;
+            --bg-dark: #0f172a;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+        }
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .search-container input {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.5);
+            border: none;
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+        }
+        .search-container button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .flights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+            .flight-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .flight-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.6);
+        }
+        
+        .flight-status-on-time {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05)) !important;
+            border-color: rgba(34, 197, 94, 0.5) !important;
+        }
+        .flight-status-on-time:hover {
+            border-color: rgba(34, 197, 94, 0.8) !important;
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.2) !important;
+        }
+        
+        .flight-status-boarding {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(234, 179, 8, 0.05)) !important;
+            border-color: rgba(234, 179, 8, 0.5) !important;
+        }
+        .flight-status-boarding:hover {
+            border-color: rgba(234, 179, 8, 0.8) !important;
+            box-shadow: 0 8px 24px rgba(234, 179, 8, 0.2) !important;
+        }
+        
+        .flight-status-delayed {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.05)) !important;
+            border-color: rgba(249, 115, 22, 0.5) !important;
+        }
+        .flight-status-delayed:hover {
+            border-color: rgba(249, 115, 22, 0.8) !important;
+            box-shadow: 0 8px 24px rgba(249, 115, 22, 0.2) !important;
+        }
+        
+        .flight-status-cancelled {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05)) !important;
+            border-color: rgba(239, 68, 68, 0.5) !important;
+        }
+        .flight-status-cancelled:hover {
+            border-color: rgba(239, 68, 68, 0.8) !important;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.2) !important;
+        }       font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .flight-airline {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        .flight-route {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .airport-code {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .flight-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-boarding { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+        .status-ontime { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .status-delayed { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .section-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .feature-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            transform: translateY(-5px);
+        }
+        .feature-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .feature-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .feature-desc { color: var(--text-secondary); }
+        
+        .air-traffic-container {
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 4rem;
+        }
+        .air-traffic-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+        .traffic-item {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .traffic-route {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+        .traffic-status {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .status-active { background: #22c55e; }
+        .status-delayed { background: #ef4444; }
+        
+        .security-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid rgba(6, 182, 212, 0.3);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .security-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        .security-card:hover::before {
+            left: 100%;
+        }
+        .security-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(6, 182, 212, 0.8);
+            box-shadow: 0 16px 48px rgba(6, 182, 212, 0.3);
+        }
+        .security-card.low-wait {
+            border-color: rgba(34, 197, 94, 0.6);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.08));
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.1);
+        }
+        .security-card.low-wait:hover {
+            border-color: rgba(34, 197, 94, 0.9);
+            box-shadow: 0 16px 48px rgba(34, 197, 94, 0.25);
+        }
+        .security-card.medium-wait {
+            border-color: rgba(234, 179, 8, 0.6);
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(234, 179, 8, 0.08));
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.1);
+        }
+        .security-card.medium-wait:hover {
+            border-color: rgba(234, 179, 8, 0.9);
+            box-shadow: 0 16px 48px rgba(234, 179, 8, 0.25);
+        }
+        .security-card.high-wait {
+            border-color: rgba(239, 68, 68, 0.6);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.08));
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
+            animation: pulse-high 2s ease-in-out infinite;
+        }
+        .security-card.high-wait:hover {
+            border-color: rgba(239, 68, 68, 0.9);
+            box-shadow: 0 16px 48px rgba(239, 68, 68, 0.3);
+        }
+        @keyframes pulse-high {
+            0%, 100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.1); }
+            50% { box-shadow: 0 0 30px rgba(239, 68, 68, 0.25); }
+        }
+        .security-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary); letter-spacing: 0.5px; }
+        .security-wait-time { font-size: 2rem; font-weight: 800; margin-bottom: 0.75rem; letter-spacing: 1px; }
+        .security-wait-time.low { color: #22c55e; text-shadow: 0 0 10px rgba(34, 197, 94, 0.3); }
+        .security-wait-time.medium { color: #eab308; text-shadow: 0 0 10px rgba(234, 179, 8, 0.3); }
+        .security-wait-time.high { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+        .security-queue { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .security-queue-bar { width: 100%; height: 6px; background: rgba(6, 182, 212, 0.1); border-radius: 3px; overflow: hidden; margin-bottom: 0.75rem; }
+        .security-queue-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+        .security-queue-bar-fill.low { background: linear-gradient(90deg, #22c55e, #16a34a); width: 30%; }
+        .security-queue-bar-fill.medium { background: linear-gradient(90deg, #eab308, #ca8a04); width: 60%; }
+        .security-queue-bar-fill.high { background: linear-gradient(90deg, #ef4444, #dc2626); width: 90%; }
+        .security-status { display: inline-block; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 700; margin-top: 0.75rem; backdrop-filter: blur(10px); }
+        .security-status.low { background: rgba(34, 197, 94, 0.25); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.5); }
+        .security-status.medium { background: rgba(234, 179, 8, 0.25); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.5); }
+        .security-status.high { background: rgba(239, 68, 68, 0.25); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .security-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: inline-block; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        
+        .security-card:active {
+            transform: scale(0.98);
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 1000px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+            padding-bottom: 1rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .detail-item {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        .detail-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .detail-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .service-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            transform: translateY(-5px);
+            background: rgba(6, 182, 212, 0.15);
+        }
+        .service-card.selected {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.3);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .service-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+        .service-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .service-info { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .service-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+        }
+        .service-link {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .service-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(6, 182, 212, 0.3);
+        }
+        .service-add-btn {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .service-add-btn:hover {
+            background: rgba(6, 182, 212, 0.3);
+        }
+        .service-add-btn.added {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border-color: rgba(34, 197, 94, 0.5);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+        }
+        
+        .quick-service-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 2px solid rgba(6, 182, 212, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .quick-service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .quick-service-card:hover::before {
+            left: 100%;
+        }
+        .quick-service-card:hover {
+            border-color: rgba(6, 182, 212, 0.6);
+            background: rgba(6, 182, 212, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(6, 182, 212, 0.2);
+        }
+        .quick-service-card.selected {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.25);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .quick-service-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        .quick-service-card:hover .quick-service-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        .quick-service-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+        .quick-service-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        
+        .menu-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .menu-modal.active {
+            display: flex;
+        }
+        .menu-content {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 95%;
+            max-height: 80vh;
+            overflow-y: auto;
+            margin: auto;
+        }
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+            padding-bottom: 1rem;
+        }
+        .menu-title { font-size: 1.5rem; font-weight: bold; }
+        .menu-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .menu-item {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-item-name { flex: 1; color: var(--text-primary); font-weight: 600; }
+        .menu-item-price { color: var(--primary); font-weight: bold; font-size: 1.1rem; }
+        
+        .map-container {
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            overflow: auto;
+        }
+        .map-svg {
+            width: 100%;
+            height: auto;
+            min-height: 600px;
+        }
+        
+        .chat-container {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.05));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+            box-shadow: 0 8px 32px rgba(6, 182, 212, 0.1);
+            transition: all 0.3s ease;
+        }
+        .chat-container:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 12px 48px rgba(6, 182, 212, 0.15);
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .chat-message {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-message.user {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            align-self: flex-end;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+        .chat-message.ai {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--text-primary);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            align-self: flex-start;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);
+        }
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+        }
+        .chat-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .route-summary {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(59, 130, 246, 0.1));
+            border: 2px solid rgba(6, 182, 212, 0.4);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 8px 32px rgba(6, 182, 212, 0.15);
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .route-summary-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        .route-summary-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .route-summary-item:hover {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+            padding-left: 1rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #22c55e;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            z-index: 2000;
+        }
+        
+        footer {
+            border-top: 1px solid rgba(6, 182, 212, 0.1);
+            background: rgba(15, 23, 42, 0.5);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">✈️ SkyNavs</div>
+            <button onclick="showEmergency()" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: 3px solid #991b1b; padding: 0.85rem 1.75rem; border-radius: 10px; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 30px rgba(239, 68, 68, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.1); animation: pulse-emergency-intense 1.5s ease-in-out infinite; letter-spacing: 1px;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 0 50px rgba(239, 68, 68, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2)'; this.style.textShadow='0 0 10px rgba(0, 0, 0, 0.5)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 0 30px rgba(239, 68, 68, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.1)'; this.style.textShadow='none';">🚨 EMERGENCY</button>
+        </div>
+    </header>
+    
+    <style>
+        @keyframes pulse-emergency-intense {
+            0% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.1); }
+            50% { box-shadow: 0 0 50px rgba(239, 68, 68, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.1); }
+        }
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0.3; }
+        }
+    </style>
+
+    <main>
+        <section class="hero">
+            <h1>Smart Airport<br><span>Navigation</span></h1>
+            <p>Find your flight, plan your route with AI, and navigate with confidence</p>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Enter flight code (e.g., VY1234)">
+                <button onclick="searchFlight()">Search</button>
+            </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 4rem;">
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.75rem;">📡 Active Flights</div>
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary);" id="statFlights">687</div>
+            </div>
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.75rem;">✅ On-Time Rate</div>
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary);" id="statOnTime">94.2%</div>
+            </div>
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.75rem;">👥 Passengers</div>
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary);" id="statPassengers">45.3K</div>
+            </div>
+            <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 0.75rem;">🌍 Routes</div>
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary);" id="statRoutes">12.5K</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Popular Flights</h2>
+        <div class="flights-grid" id="flightsGrid"></div>
+
+        <h2 class="section-title">Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📡</div>
+                <div class="feature-title">Real-Time Tracking</div>
+                <div class="feature-desc">Track flights with live data</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-title">AI Route Planner</div>
+                <div class="feature-desc">Smart routes with optimal stops</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗺️</div>
+                <div class="feature-title">Interactive Maps</div>
+                <div class="feature-desc">Explore airport layouts</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎤</div>
+                <div class="feature-title">Voice Commands</div>
+                <div class="feature-desc">Natural language conversations</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔔</div>
+                <div class="feature-title">Smart Notifications</div>
+                <div class="feature-desc">Real-time flight updates</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <div class="feature-title">Offline Mode</div>
+                <div class="feature-desc">Access without internet</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Security Control</h2>
+        <div class="air-traffic-container">
+            <div class="air-traffic-title">🔒 Security Checkpoint Status</div>
+            <div id="securityList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;"></div>
+        </div>
+
+        <h2 class="section-title">Air Traffic</h2>
+        <div class="air-traffic-container">
+            <div class="air-traffic-title">🛫 Live Air Traffic</div>
+            <div id="airTrafficList"></div>
+        </div>
+    </main>
+
+    <!-- Flight Modal -->
+    <div id="flightModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div style="font-size: 1.5rem; font-weight: bold;" id="modalFlightCode">VY1234</div>
+                <button class="modal-close" onclick="closeFlightModal()">✕</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('details')">Details</button>
+                <button class="tab-button" onclick="switchTab('map')">Map</button>
+                <button class="tab-button" onclick="switchTab('route')">Route Planner</button>
+                <button class="tab-button" onclick="switchTab('services')">Services</button>
+            </div>
+
+            <!-- Details Tab -->
+            <div id="details" class="tab-content active">
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Flight</div>
+                        <div class="detail-value" id="detailCode">VY1234</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Airline</div>
+                        <div class="detail-value" id="detailAirline">Vueling</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">From</div>
+                        <div class="detail-value" id="detailFrom">BCN</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">To</div>
+                        <div class="detail-value" id="detailTo">MAD</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Departure</div>
+                        <div class="detail-value" id="detailTime">12:00</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Status</div>
+                        <div class="detail-value" id="detailStatus">Boarding</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Terminal</div>
+                        <div class="detail-value" id="detailTerminal">T1</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Gate</div>
+                        <div class="detail-value" id="detailGate">A12</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Tab -->
+            <div id="map" class="tab-content">
+                <div class="map-container" id="mapContainer" style="position: relative; overflow: hidden; height: 600px; border: 2px solid rgba(6, 182, 212, 0.3); border-radius: 12px;">
+                    <svg id="terminalMap" class="map-svg" viewBox="0 0 2000 1000" xmlns="http://www.w3.org/2000/svg" style="cursor: grab; width: 100%; height: 100%;">
+                        <!-- Background -->
+                        <defs>
+                            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(6, 182, 212, 0.05)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect x="0" y="0" width="2000" height="1000" fill="rgba(6, 182, 212, 0.02)"/>
+                        <rect x="0" y="0" width="2000" height="1000" fill="url(#grid)"/>
+                        
+                        <!-- Terminal Structure -->
+                        <rect x="100" y="100" width="1800" height="800" fill="rgba(6, 182, 212, 0.08)" stroke="rgba(6, 182, 212, 0.4)" stroke-width="3" rx="10"/>
+                        
+                        <!-- Main Corridor -->
+                        <rect x="200" y="300" width="1600" height="400" fill="rgba(6, 182, 212, 0.05)" stroke="rgba(6, 182, 212, 0.2)" stroke-width="2" stroke-dasharray="10,5"/>
+                        
+                        <!-- LEFT SIDE GATES (A1-A12) -->
+                        <text x="120" y="150" font-size="16" fill="var(--primary)" font-weight="bold">GATES A</text>
+                        <rect class="gate" x="50" y="180" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="220" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A1</text>
+                        <rect class="gate" x="50" y="270" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="310" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A2</text>
+                        <rect class="gate" x="50" y="360" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="400" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A3</text>
+                        <rect class="gate" x="50" y="450" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="490" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A4</text>
+                        <rect class="gate" x="50" y="540" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="580" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A5</text>
+                        <rect class="gate" x="50" y="630" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="670" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A6</text>
+                        <rect class="gate" x="50" y="720" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="760" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A7</text>
+                        <rect class="gate" x="50" y="810" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="95" y="850" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">A8</text>
+                        
+                        <!-- RIGHT SIDE GATES (B1-B12) -->
+                        <text x="1860" y="150" font-size="16" fill="var(--primary)" font-weight="bold" text-anchor="end">GATES B</text>
+                        <rect class="gate" x="1860" y="180" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="220" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B1</text>
+                        <rect class="gate" x="1860" y="270" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="310" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B2</text>
+                        <rect class="gate" x="1860" y="360" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="400" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B3</text>
+                        <rect class="gate" x="1860" y="450" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="490" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B4</text>
+                        <rect class="gate" x="1860" y="540" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="580" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B5</text>
+                        <rect class="gate" x="1860" y="630" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="670" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B6</text>
+                        <rect class="gate" x="1860" y="720" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="760" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B7</text>
+                        <rect class="gate" x="1860" y="810" width="90" height="60" fill="rgba(6, 182, 212, 0.2)" stroke="rgba(6, 182, 212, 0.5)" stroke-width="2" rx="5"/>
+                        <text x="1905" y="850" text-anchor="middle" fill="var(--primary)" font-weight="bold" font-size="14">B8</text>
+                        
+                        <!-- SERVICES IN CORRIDOR -->
+                        <!-- Starbucks -->
+                        <rect x="300" y="380" width="120" height="80" fill="rgba(168, 85, 247, 0.2)" stroke="rgba(168, 85, 247, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="360" y="415" text-anchor="middle" font-size="32">☕</text>
+                        <text x="360" y="450" text-anchor="middle" font-size="12" fill="var(--primary)" font-weight="bold">Starbucks</text>
+                        
+                        <!-- Duty Free -->
+                        <rect x="550" y="380" width="120" height="80" fill="rgba(168, 85, 247, 0.2)" stroke="rgba(168, 85, 247, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="610" y="415" text-anchor="middle" font-size="32">🛍️</text>
+                        <text x="610" y="450" text-anchor="middle" font-size="12" fill="var(--primary)" font-weight="bold">Duty Free</text>
+                        
+                        <!-- Restaurant -->
+                        <rect x="800" y="380" width="120" height="80" fill="rgba(168, 85, 247, 0.2)" stroke="rgba(168, 85, 247, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="860" y="415" text-anchor="middle" font-size="32">🍽️</text>
+                        <text x="860" y="450" text-anchor="middle" font-size="12" fill="var(--primary)" font-weight="bold">Restaurant</text>
+                        
+                        <!-- Pharmacy -->
+                        <rect x="1050" y="380" width="120" height="80" fill="rgba(168, 85, 247, 0.2)" stroke="rgba(168, 85, 247, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="1110" y="415" text-anchor="middle" font-size="32">💊</text>
+                        <text x="1110" y="450" text-anchor="middle" font-size="12" fill="var(--primary)" font-weight="bold">Pharmacy</text>
+                        
+                        <!-- WiFi Lounge -->
+                        <rect x="1300" y="380" width="120" height="80" fill="rgba(168, 85, 247, 0.2)" stroke="rgba(168, 85, 247, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="1360" y="415" text-anchor="middle" font-size="32">📱</text>
+                        <text x="1360" y="450" text-anchor="middle" font-size="12" fill="var(--primary)" font-weight="bold">WiFi</text>
+                        
+                        <!-- Restrooms -->
+                        <rect x="1550" y="380" width="100" height="80" fill="rgba(100, 150, 200, 0.2)" stroke="rgba(100, 150, 200, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="1600" y="415" text-anchor="middle" font-size="32">🚻</text>
+                        <text x="1600" y="450" text-anchor="middle" font-size="11" fill="#6496c8" font-weight="bold">WC</text>
+                        
+                        <!-- Information Desk -->
+                        <rect x="300" y="520" width="100" height="70" fill="rgba(100, 200, 150, 0.2)" stroke="rgba(100, 200, 150, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="350" y="550" text-anchor="middle" font-size="28">ℹ️</text>
+                        <text x="350" y="575" text-anchor="middle" font-size="11" fill="#64c896" font-weight="bold">Info</text>
+                        
+                        <!-- Escalators -->
+                        <rect x="1550" y="520" width="100" height="70" fill="rgba(200, 150, 100, 0.2)" stroke="rgba(200, 150, 100, 0.6)" stroke-width="2" rx="8"/>
+                        <text x="1600" y="550" text-anchor="middle" font-size="28">🪜</text>
+                        <text x="1600" y="575" text-anchor="middle" font-size="11" fill="#c89664" font-weight="bold">Stairs</text>
+                        
+                        <!-- Route Path -->
+                        <polyline id="routePath" points="" fill="none" stroke="rgba(34, 197, 94, 0.9)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        
+                        <!-- User Position -->
+                        <circle cx="1000" cy="650" r="25" fill="rgba(34, 197, 94, 0.8)" stroke="rgba(34, 197, 94, 0.95)" stroke-width="3"/>
+                        <text x="1000" y="660" text-anchor="middle" font-size="16" fill="white" font-weight="bold">YOU</text>
+                    </svg>
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.875rem; color: var(--text-secondary);">
+                    💡 Tip: Drag to move the map, scroll to zoom
+                </div>
+            </div>
+
+            <!-- Route Planner Tab -->
+            <div id="route" class="tab-content">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Chat Section -->
+                    <div>
+                        <h3 style="margin-bottom: 0.75rem; color: var(--primary);">🤖 AI Route Planner</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Tell me what stops</p>
+                        <div class="chat-container" style="height: 350px;">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="chat-message ai">👋 Hello! What stops?</div>
+                            </div>
+                            <div class="chat-input-container">
+                                <input type="text" id="chatInput" class="chat-input" placeholder="E.g., Starbucks..." onkeypress="if(event.key==='Enter')sendChat()">
+                                <button class="chat-button" onclick="sendChat()">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Quick Services Section -->
+                    <div>
+                        <h3 style="margin-bottom: 0.75rem; color: var(--primary);">⚡ Quick Add</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Click to add</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; max-height: 350px; overflow-y: auto;">
+                            <div class="quick-service-card" id="quick-starbucks" onclick="quickAddService('starbucks')">
+                                <div class="quick-service-icon">☕</div>
+                                <div class="quick-service-name">Starbucks</div>
+                                <div class="quick-service-time">⏱️ 15 min</div>
+                            </div>
+                            <div class="quick-service-card" id="quick-duty-free" onclick="quickAddService('duty-free')">
+                                <div class="quick-service-icon">🛍️</div>
+                                <div class="quick-service-name">Duty Free</div>
+                                <div class="quick-service-time">⏱️ 25 min</div>
+                            </div>
+                            <div class="quick-service-card" id="quick-pharmacy" onclick="quickAddService('pharmacy')">
+                                <div class="quick-service-icon">💊</div>
+                                <div class="quick-service-name">Pharmacy</div>
+                                <div class="quick-service-time">⏱️ 10 min</div>
+                            </div>
+                            <div class="quick-service-card" id="quick-restaurant" onclick="quickAddService('restaurant')">
+                                <div class="quick-service-icon">🍽️</div>
+                                <div class="quick-service-name">Restaurant</div>
+                                <div class="quick-service-time">⏱️ 30 min</div>
+                            </div>
+                            <div class="quick-service-card" id="quick-wifi" onclick="quickAddService('wifi')">
+                                <div class="quick-service-icon">📱</div>
+                                <div class="quick-service-name">WiFi Lounge</div>
+                                <div class="quick-service-time">⏱️ 20 min</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="routeSummary" class="route-summary" style="display: none; margin-top: 1.5rem;">
+                    <div class="route-summary-title">📍 Your Route</div>
+                    <div id="routeItems"></div>
+                </div>
+            </div>
+
+            <!-- Services Tab -->
+            <div id="services" class="tab-content">
+                <h3 style="margin-bottom: 1rem; color: var(--primary);">🛍️ Airport Services</h3>
+                <div class="services-grid" id="servicesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div id="emergencyModal" class="menu-modal" style="z-index: 3000;">
+        <div class="menu-content" style="max-width: 600px; border: 3px solid #ef4444;">
+            <div class="menu-header" style="background: linear-gradient(135deg, #ef4444, #dc2626); padding: 1.5rem; border-radius: 12px 12px 0 0;">
+                <h2 style="margin: 0; color: white; font-size: 1.5rem;">🚨 EMERGENCY EXIT</h2>
+                <button onclick="closeEmergency()" style="background: none; border: none; color: white; font-size: 2rem; cursor: pointer; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">×</button>
+            </div>
+            <div style="padding: 2rem; border-top: 3px solid #ef4444;">
+                <div style="background: rgba(239, 68, 68, 0.1); border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <h3 id="emergencyExitName" style="color: #ef4444; margin: 0 0 0.5rem 0; font-size: 1.3rem;">Nearest Exit: EXIT A</h3>
+                    <p style="color: var(--text-secondary); margin: 0; font-size: 0.95rem;">Fastest route to safety</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">⏱️ Time to Exit</div>
+                        <div id="emergencyExitTime" style="font-size: 2rem; font-weight: bold; color: #ef4444;">2 min</div>
+                    </div>
+                    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">📍 Distance</div>
+                        <div id="emergencyExitDistance" style="font-size: 2rem; font-weight: bold; color: #ef4444;">150m</div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(6, 182, 212, 0.1); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <h4 style="margin: 0 0 1rem 0; color: var(--primary);">📋 Exit Route</h4>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                            <div style="background: #ef4444; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; font-size: 1.1rem;">1</div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">RUN to nearest exit</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">Follow red emergency signs</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                            <div style="background: #ef4444; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; font-size: 1.1rem;">2</div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Exit the building</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">Move to assembly point</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                            <div style="background: #ef4444; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; font-size: 1.1rem;">3</div>
+                            <div>
+                                <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">Call emergency services</div>
+                                <div style="font-size: 0.9rem; color: var(--text-secondary);">Dial 112 or use button below</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <button onclick="callEmergencyServices('police')" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 20px rgba(59, 130, 246, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.3)';">
+                        🚔 Police
+                    </button>
+                    <button onclick="callEmergencyServices('fire')" style="background: linear-gradient(135deg, #f97316, #ea580c); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 20px rgba(249, 115, 22, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.3)';">
+                        🚒 Fire
+                    </button>
+                    <button onclick="callEmergencyServices('ambulance')" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 20px rgba(239, 68, 68, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(239, 68, 68, 0.3)';">
+                        🚑 Ambulance
+                    </button>
+                </div>
+                
+                <button onclick="callEmergencyServices('all')" style="width: 100%; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: 3px solid #991b1b; padding: 1.5rem; border-radius: 12px; font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(239, 68, 68, 0.5); letter-spacing: 1px;" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 12px 32px rgba(239, 68, 68, 0.7)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 8px 24px rgba(239, 68, 68, 0.5)';">
+                    📞 CALL ALL EMERGENCY SERVICES (112)
+                </button>
+                
+                <button onclick="closeEmergency()" style="width: 100%; background: rgba(6, 182, 212, 0.2); color: var(--primary); border: 2px solid rgba(6, 182, 212, 0.5); padding: 0.75rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(6, 182, 212, 0.3)'" onmouseout="this.style.background='rgba(6, 182, 212, 0.2)'">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Route Modal -->
+    <div id="securityRouteModal" class="menu-modal">
+        <div class="menu-content" style="max-width: 500px;">
+            <div class="menu-header">
+                <h2 style="margin: 0; color: var(--primary);">🛣️ Route to Security</h2>
+                <button onclick="closeSecurityRoute()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">×</button>
+            </div>
+            <div style="padding: 1.5rem; border-top: 1px solid rgba(6, 182, 212, 0.2);">
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 id="routeCheckpointName" style="color: var(--primary); margin: 0 0 0.5rem 0;">Checkpoint A1</h3>
+                    <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">From: Airport Entrance</p>
+                </div>
+                
+                <div style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">⏱️ Walking Time</div>
+                            <div id="routeWalkTime" style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">5 min</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">📍 Distance</div>
+                            <div id="routeDistance" style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">250m</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(6, 182, 212, 0.05); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0 0 1rem 0; color: var(--primary);">📋 Route Steps</h4>
+                    <div id="routeSteps" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <div style="background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">1</div>
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-primary);">Exit from Terminal</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Follow main corridor</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <div style="background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">2</div>
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-primary);">Head to Security</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Look for security signs</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; align-items: flex-start;">
+                            <div style="background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">3</div>
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-primary);">Arrive at Checkpoint</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">Have documents ready</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="font-size: 1.5rem;">ℹ️</span>
+                        <div>
+                            <div style="font-weight: 600; color: var(--primary);">Current Wait Time</div>
+                            <div id="routeWaitInfo" style="font-size: 0.9rem; color: var(--text-secondary);">Approximately 5 minutes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="menuModal" class="menu-modal">
+        <div class="menu-content">
+            <div class="menu-header">
+                <div class="menu-title" id="menuTitle">Menu</div>
+                <button class="menu-close" onclick="closeMenu()">✕</button>
+            </div>
+            <div id="menuItems"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>SkyNavs v3 • Smart Airport Navigation with AI</p>
+    </footer>
+
+    <script>
+        const flights = [
+            { code: 'VY1234', airline: 'Vueling', from: 'BCN', to: 'MAD', time: '12:00', status: 'Boarding', terminal: 'T1', gate: 'A12' },
+            { code: 'IB5678', airline: 'Iberia', from: 'MAD', to: 'BCN', time: '14:30', status: 'On Time', terminal: 'T4', gate: 'H22' },
+            { code: 'FR4321', airline: 'Ryanair', from: 'BCN', to: 'AGP', time: '16:45', status: 'Delayed', terminal: 'T2', gate: 'C3' },
+            { code: 'UX1100', airline: 'Air Europa', from: 'MAD', to: 'PMI', time: '18:00', status: 'Boarding', terminal: 'T4', gate: 'G5' },
+            { code: 'BA2456', airline: 'British Airways', from: 'BCN', to: 'LHR', time: '09:30', status: 'On Time', terminal: 'T1', gate: 'A5' },
+            { code: 'LH7890', airline: 'Lufthansa', from: 'BCN', to: 'FRA', time: '11:15', status: 'On Time', terminal: 'T1', gate: 'B8' }
+        ];
+
+        const menus = {
+            'starbucks': {
+                name: 'Starbucks',
+                items: [
+                    { name: 'Espresso', price: '€2.50' },
+                    { name: 'Cappuccino', price: '€3.50' },
+                    { name: 'Latte', price: '€3.75' },
+                    { name: 'Americano', price: '€2.75' },
+                    { name: 'Croissant', price: '€2.00' },
+                    { name: 'Muffin', price: '€2.50' },
+                    { name: 'Sandwich', price: '€4.50' }
+                ]
+            },
+            'duty-free': {
+                name: 'Duty Free',
+                items: [
+                    { name: 'Perfume - Chanel No. 5', price: '€65.00' },
+                    { name: 'Perfume - Dior Sauvage', price: '€55.00' },
+                    { name: 'Skincare - Estée Lauder', price: '€45.00' },
+                    { name: 'Makeup - MAC Lipstick', price: '€18.00' },
+                    { name: 'Sunglasses - Ray-Ban', price: '€120.00' },
+                    { name: 'Watch - Fossil', price: '€150.00' }
+                ]
+            },
+            'pharmacy': {
+                name: 'Pharmacy',
+                items: [
+                    { name: 'Aspirin 500mg', price: '€3.50' },
+                    { name: 'Ibuprofen 400mg', price: '€4.00' },
+                    { name: 'Antihistamine', price: '€5.50' },
+                    { name: 'Antacid', price: '€4.50' },
+                    { name: 'Cough Syrup', price: '€6.00' },
+                    { name: 'Vitamin C', price: '€7.00' }
+                ]
+            },
+            'restaurant': {
+                name: 'Restaurant',
+                items: [
+                    { name: 'Grilled Salmon', price: '€18.50' },
+                    { name: 'Pasta Carbonara', price: '€14.00' },
+                    { name: 'Chicken Breast', price: '€15.50' },
+                    { name: 'Vegetable Stir Fry', price: '€12.00' },
+                    { name: 'Beef Burger', price: '€13.50' },
+                    { name: 'Caesar Salad', price: '€11.00' }
+                ]
+            },
+            'wifi': {
+                name: 'WiFi Lounge',
+                items: [
+                    { name: '1 Hour Pass', price: '€3.50' },
+                    { name: '24 Hour Pass', price: '€8.00' },
+                    { name: 'Monthly Pass', price: '€25.00' },
+                    { name: 'Premium Lounge', price: '€15.00' },
+                    { name: 'Power Bank Rental', price: '€5.00' },
+                    { name: 'Laptop Rental', price: '€20.00' }
+                ]
+            }
+        };
+
+        const services = {
+            'starbucks': { name: 'Starbucks', icon: '☕', time: 15, hours: '06:00 - 23:00', desc: 'Coffee & Pastries' },
+            'duty-free': { name: 'Duty Free', icon: '🛍️', time: 25, hours: '05:00 - 23:30', desc: 'Shopping & Perfumes' },
+            'pharmacy': { name: 'Pharmacy', icon: '💊', time: 10, hours: '07:00 - 22:00', desc: 'Medicines & Health' },
+            'restaurant': { name: 'Restaurant', icon: '🍽️', time: 30, hours: '06:00 - 23:00', desc: 'Food & Beverages' },
+            'wifi': { name: 'WiFi Lounge', icon: '📱', time: 20, hours: '24/7', desc: 'Internet & Charging' }
+        };
+
+        let selectedServices = [];
+
+        function getStatusClass(status) {
+            if (status === 'On Time') return 'flight-status-on-time';
+            if (status === 'Boarding') return 'flight-status-boarding';
+            if (status === 'Delayed') return 'flight-status-delayed';
+            if (status === 'Cancelled') return 'flight-status-cancelled';
+            return '';
+        }
+
+        function getStatusColor(status) {
+            if (status === 'On Time') return '#22c55e';
+            if (status === 'Boarding') return '#eab308';
+            if (status === 'Delayed') return '#f97316';
+            if (status === 'Cancelled') return '#ef4444';
+            return 'var(--primary)';
+        }
+
+        function renderFlights() {
+            const grid = document.getElementById('flightsGrid');
+            grid.innerHTML = flights.map(f => `
+                <div class="flight-card ${getStatusClass(f.status)}" onclick="openFlight('${f.code}', '${f.airline}', '${f.from}', '${f.to}', '${f.time}', '${f.status}', '${f.terminal}', '${f.gate}')">
+                    <div class="flight-code" style="color: ${getStatusColor(f.status)};">${f.code}</div>
+                    <div class="flight-airline">${f.airline}</div>
+                    <div class="flight-route">
+                        <div><div class="airport-code">${f.from}</div></div>
+                        <div>→</div>
+                        <div><div class="airport-code">${f.to}</div></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>${f.time}</div>
+                        <div class="flight-status status-${f.status.toLowerCase().replace(' ', '-')}" style="background: ${getStatusColor(f.status)}33; color: ${getStatusColor(f.status)}; border: 1px solid ${getStatusColor(f.status)}66;">${f.status}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = Object.entries(services).map(([id, svc]) => `
+                <div class="service-card ${selectedServices.includes(id) ? 'selected' : ''}">
+                    <div class="service-icon">${svc.icon}</div>
+                    <div class="service-name">${svc.name}</div>
+                    <div class="service-info">
+                        <div>⏰ ${svc.hours}</div>
+                        <div style="font-size: 0.8rem; margin-top: 0.25rem;">${svc.desc}</div>
+                    </div>
+                    <div class="service-buttons">
+                        <button class="service-link" onclick="openMenu('${id}')">📋 View Menu</button>
+                        <button class="service-add-btn ${selectedServices.includes(id) ? 'added' : ''}" onclick="toggleService('${id}')">
+                            ${selectedServices.includes(id) ? '✓ Added' : '+ Add'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openFlight(code, airline, from, to, time, status, terminal, gate) {
+            document.getElementById('modalFlightCode').textContent = code;
+            document.getElementById('detailCode').textContent = code;
+            document.getElementById('detailAirline').textContent = airline;
+            document.getElementById('detailFrom').textContent = from;
+            document.getElementById('detailTo').textContent = to;
+            document.getElementById('detailTime').textContent = time;
+            document.getElementById('detailStatus').textContent = status;
+            document.getElementById('detailTerminal').textContent = terminal;
+            document.getElementById('detailGate').textContent = gate;
+            
+            selectedServices = [];
+            document.getElementById('chatMessages').innerHTML = '<div class="chat-message ai">👋 Hello! What stops would you like?</div>';
+            document.getElementById('chatInput').value = '';
+            document.getElementById('routeSummary').style.display = 'none';
+            
+            renderServices();
+            document.getElementById('flightModal').classList.add('active');
+        }
+
+        function closeFlightModal() {
+            document.getElementById('flightModal').classList.remove('active');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openMenu(serviceId) {
+            const menu = menus[serviceId];
+            if (!menu) return;
+            
+            document.getElementById('menuTitle').textContent = menu.name + ' Menu';
+            document.getElementById('menuItems').innerHTML = menu.items.map(item => `
+                <div class="menu-item">
+                    <div class="menu-item-name">${item.name}</div>
+                    <div class="menu-item-price">${item.price}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('menuModal').classList.add('active');
+        }
+
+        function closeMenu() {
+            document.getElementById('menuModal').classList.remove('active');
+        }
+
+        function toggleService(serviceId) {
+            if (selectedServices.includes(serviceId)) {
+                selectedServices = selectedServices.filter(s => s !== serviceId);
+            } else {
+                selectedServices.push(serviceId);
+            }
+            renderServices();
+            updateRouteSummary();
+            showNotification(`${services[serviceId].name} ${selectedServices.includes(serviceId) ? 'added' : 'removed'}`);
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const container = document.getElementById('chatMessages');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.textContent = msg;
+            container.appendChild(userMsg);
+
+            input.value = '';
+
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-message ai';
+                
+                const msgLower = msg.toLowerCase();
+                if (msgLower.includes('starbucks') || msgLower.includes('café')) selectedServices.push('starbucks');
+                if (msgLower.includes('duty free') || msgLower.includes('shop')) selectedServices.push('duty-free');
+                if (msgLower.includes('pharmacy') || msgLower.includes('medicine')) selectedServices.push('pharmacy');
+                if (msgLower.includes('restaurant') || msgLower.includes('eat')) selectedServices.push('restaurant');
+                if (msgLower.includes('wifi') || msgLower.includes('lounge')) selectedServices.push('wifi');
+                
+                selectedServices = [...new Set(selectedServices)];
+                
+                aiMsg.textContent = selectedServices.length > 0 ? `✅ Added ${selectedServices.length} service(s) to your route!` : '🤔 I didn\'t catch that. Try mentioning services like Starbucks, Duty Free, etc.';
+                container.appendChild(aiMsg);
+                container.scrollTop = container.scrollHeight;
+                
+                renderServices();
+                updateRouteSummary();
+            }, 500);
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function quickAddService(serviceId) {
+            if (!selectedServices.includes(serviceId)) {
+                selectedServices.push(serviceId);
+                const card = document.getElementById(`quick-${serviceId}`);
+                if (card) {
+                    card.classList.add('selected');
+                    card.style.animation = 'pulse 0.6s ease';
+                }
+                renderServices();
+                updateRouteSummary();
+                showNotification(`${services[serviceId].name} added to route!`);
+            } else {
+                selectedServices = selectedServices.filter(s => s !== serviceId);
+                const card = document.getElementById(`quick-${serviceId}`);
+                if (card) {
+                    card.classList.remove('selected');
+                }
+                renderServices();
+                updateRouteSummary();
+                showNotification(`${services[serviceId].name} removed from route!`);
+            }
+        }
+
+        function updateRouteSummary() {
+            if (selectedServices.length === 0) {
+                document.getElementById('routeSummary').style.display = 'none';
+                return;
+            }
+
+            let totalTime = 0;
+            let items = '';
+            selectedServices.forEach(id => {
+                const svc = services[id];
+                totalTime += svc.time;
+                items += `<div class="route-summary-item">${svc.icon} ${svc.name} - ${svc.time} min</div>`;
+            });
+
+            document.getElementById('routeItems').innerHTML = items + `
+                <div class="route-summary-item" style="margin-top: 1rem; border-top: 1px solid rgba(6, 182, 212, 0.2); padding-top: 1rem;">
+                    ⏱️ Total Time: ${totalTime} minutes
+                </div>
+            `;
+            document.getElementById('routeSummary').style.display = 'block';
+        }
+
+        function searchFlight() {
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const flight = flights.find(f => f.code === input);
+            if (flight) {
+                openFlight(flight.code, flight.airline, flight.from, flight.to, flight.time, flight.status, flight.terminal, flight.gate);
+            } else {
+                showNotification('Flight not found');
+            }
+        }
+
+        function showNotification(msg) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = msg;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') searchFlight();
+        });
+
+        document.getElementById('flightModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('flightModal')) closeFlightModal();
+        });
+
+        document.getElementById('menuModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('menuModal')) closeMenu();
+        });
+
+        function updateStats() {
+            const activeFlights = flights.length + Math.floor(Math.random() * 100);
+            const onTimeRate = (92 + Math.random() * 5).toFixed(1);
+            const passengers = (40 + Math.random() * 10).toFixed(1);
+            const routes = (10 + Math.random() * 5).toFixed(1);
+
+            document.getElementById('statFlights').textContent = activeFlights;
+            document.getElementById('statOnTime').textContent = onTimeRate + '%';
+            document.getElementById('statPassengers').textContent = passengers + 'K';
+            document.getElementById('statRoutes').textContent = routes + 'K';
+        }
+
+        function updateSecurityControl() {
+            const securityCheckpoints = [
+                { name: 'Checkpoint A1', wait: Math.floor(Math.random() * 25) + 5, queue: Math.floor(Math.random() * 45) + 10 },
+                { name: 'Checkpoint A2', wait: Math.floor(Math.random() * 30) + 8, queue: Math.floor(Math.random() * 50) + 15 },
+                { name: 'Checkpoint B1', wait: Math.floor(Math.random() * 20) + 3, queue: Math.floor(Math.random() * 35) + 5 },
+                { name: 'Checkpoint B2', wait: Math.floor(Math.random() * 35) + 10, queue: Math.floor(Math.random() * 60) + 20 }
+            ];
+
+            const list = document.getElementById('securityList');
+            list.innerHTML = securityCheckpoints.map(cp => {
+                let waitLevel = 'low';
+                let statusText = '✅ Low Wait';
+                if (cp.wait > 20) {
+                    waitLevel = 'high';
+                    statusText = '🔴 High Wait';
+                } else if (cp.wait > 12) {
+                    waitLevel = 'medium';
+                    statusText = '⚠️ Medium Wait';
+                }
+                let queuePercentage = Math.min((cp.queue / 100) * 100, 100);
+                return `
+                    <div class="security-card ${waitLevel}-wait" onclick="showSecurityRoute('${cp.name}', ${cp.wait}, ${cp.queue})" style="cursor: pointer;">
+                        <div class="security-icon">🔍</div>
+                        <div class="security-name">${cp.name}</div>
+                        <div class="security-wait-time ${waitLevel}">${cp.wait}<span style="font-size: 1rem; margin-left: 0.5rem; font-weight: 600;">min</span></div>
+                        <div class="security-queue-bar">
+                            <div class="security-queue-bar-fill ${waitLevel}" style="width: ${Math.min(queuePercentage, 90)}%;"></div>
+                        </div>
+                        <div class="security-queue">👥 ${cp.queue} people in queue</div>
+                        <div class="security-status ${waitLevel}">${statusText}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(6, 182, 212, 0.2);">👆 Click to see route</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showSecurityRoute(checkpointName, waitTime, queueSize) {
+            document.getElementById('routeCheckpointName').textContent = checkpointName;
+            document.getElementById('routeWalkTime').textContent = (waitTime / 5) + ' min';
+            document.getElementById('routeDistance').textContent = (Math.random() * 200 + 150).toFixed(0) + 'm';
+            document.getElementById('routeWaitInfo').textContent = `Approximately ${waitTime} minutes wait time with ${queueSize} people in queue`;
+            document.getElementById('securityRouteModal').classList.add('active');
+        }
+
+        function closeSecurityRoute() {
+            document.getElementById('securityRouteModal').classList.remove('active');
+        }
+
+        document.getElementById('securityRouteModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('securityRouteModal')) closeSecurityRoute();
+        });
+
+        function showEmergency() {
+            const exits = [
+                { name: 'EXIT A', time: 2, distance: 150 },
+                { name: 'EXIT B', time: 3, distance: 200 },
+                { name: 'EXIT C', time: 4, distance: 280 },
+                { name: 'EXIT D', time: 5, distance: 350 }
+            ];
+            const nearest = exits[0];
+            document.getElementById('emergencyExitName').textContent = 'Nearest Exit: ' + nearest.name;
+            document.getElementById('emergencyExitTime').textContent = nearest.time + ' min';
+            document.getElementById('emergencyExitDistance').textContent = nearest.distance + 'm';
+            document.getElementById('emergencyModal').classList.add('active');
+        }
+
+        function closeEmergency() {
+            document.getElementById('emergencyModal').classList.remove('active');
+        }
+
+        function callEmergencyServices(type) {
+            let service = 'Emergency Services';
+            let number = '112';
+            let icon = 'EMERGENCY';
+            
+            if (type === 'police') {
+                service = 'Police';
+                icon = 'POLICE';
+            } else if (type === 'fire') {
+                service = 'Fire Department';
+                icon = 'FIRE';
+            } else if (type === 'ambulance') {
+                service = 'Ambulance';
+                icon = 'AMBULANCE';
+            } else if (type === 'all') {
+                service = 'All Emergency Services';
+                icon = 'ALL SERVICES';
+            }
+            
+            alert(icon + ' CALL INITIATED\n\nService: ' + service + '\nNumber: ' + number + '\n\nYour location: Terminal 1, Barcelona\nYour position has been shared with responders.\n\nStay calm and follow the exit route.\n\nEstimated arrival: 3-5 minutes');
+        }
+
+        document.getElementById('emergencyModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('emergencyModal')) closeEmergency();
+        });
+
+        function updateAirTraffic() {
+            const trafficFlights = [
+                { from: 'BCN', to: 'MAD', code: 'VY1234', time: '12:00', status: 'active' },
+                { from: 'MAD', to: 'BCN', code: 'IB5678', time: '14:30', status: 'active' },
+                { from: 'BCN', to: 'AGP', code: 'FR4321', time: '16:45', status: 'delayed' },
+                { from: 'MAD', to: 'PMI', code: 'UX1100', time: '18:00', status: 'active' },
+                { from: 'BCN', to: 'LHR', code: 'BA2456', time: '09:30', status: 'active' },
+                { from: 'BCN', to: 'FRA', code: 'LH7890', time: '11:15', status: 'active' },
+                { from: 'AGP', to: 'BCN', code: 'VY9876', time: '13:45', status: 'active' },
+                { from: 'PMI', to: 'MAD', code: 'IB4567', time: '15:20', status: 'delayed' }
+            ];
+
+            const list = document.getElementById('airTrafficList');
+            list.innerHTML = trafficFlights.map(f => `
+                <div class="traffic-item">
+                    <div class="traffic-route">
+                        <div style="font-weight: bold; color: var(--primary);">${f.code}</div>
+                        <div style="color: var(--text-secondary);">${f.from} → ${f.to}</div>
+                    </div>
+                    <div class="traffic-status">
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">${f.time}</div>
+                        <div class="status-indicator status-${f.status === 'active' ? 'active' : 'delayed'}"></div>
+                        <div style="color: ${f.status === 'active' ? '#22c55e' : '#ef4444'}; font-size: 0.875rem; font-weight: 600;">${f.status === 'active' ? 'Active' : 'Delayed'}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Map Pan and Zoom
+        const svg = document.getElementById('terminalMap');
+        const container = document.getElementById('mapContainer');
+        let isPanning = false;
+        let startX, startY, scrollLeft, scrollTop;
+        let currentScale = 1;
+
+        svg.addEventListener('mousedown', (e) => {
+            isPanning = true;
+            startX = e.pageX - container.offsetLeft;
+            startY = e.pageY - container.offsetTop;
+            scrollLeft = container.scrollLeft;
+            scrollTop = container.scrollTop;
+            svg.style.cursor = 'grabbing';
+        });
+
+        svg.addEventListener('mouseleave', () => {
+            isPanning = false;
+            svg.style.cursor = 'grab';
+        });
+
+        svg.addEventListener('mouseup', () => {
+            isPanning = false;
+            svg.style.cursor = 'grab';
+        });
+
+        svg.addEventListener('mousemove', (e) => {
+            if (!isPanning) return;
+            e.preventDefault();
+            const x = e.pageX - container.offsetLeft;
+            const y = e.pageY - container.offsetTop;
+            const walkX = (x - startX) * 1;
+            const walkY = (y - startY) * 1;
+            container.scrollLeft = scrollLeft - walkX;
+            container.scrollTop = scrollTop - walkY;
+        });
+
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const scale = e.deltaY > 0 ? 0.9 : 1.1;
+            currentScale *= scale;
+            currentScale = Math.max(0.5, Math.min(3, currentScale));
+            svg.style.transform = `scale(${currentScale})`;
+            svg.style.transformOrigin = '0 0';
+        });
+
+        // Center the map on load
+        setTimeout(() => {
+            const scrollWidth = container.scrollWidth - container.clientWidth;
+            const scrollHeight = container.scrollHeight - container.clientHeight;
+            container.scrollLeft = scrollWidth / 2;
+            container.scrollTop = scrollHeight / 2;
+        }, 100);
+
+        renderFlights();
+        updateStats();
+        updateAirTraffic();
+        updateSecurityControl();
+
+        // Update stats every 5 seconds
+        setInterval(() => {
+            updateStats();
+            updateAirTraffic();
+            updateSecurityControl();
+        }, 5000);
+    </script>
+</body>
+</html>
